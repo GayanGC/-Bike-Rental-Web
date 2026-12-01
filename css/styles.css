@@ -110,6 +110,17 @@ html {
   -webkit-backdrop-filter: blur(8px);
 }
 
+/* Selected add-on highlight */
+.addon-option:has(input:checked) {
+  border-color: rgba(245, 158, 11, 0.55);
+  background: rgba(245, 158, 11, 0.08);
+}
+
+.input-error {
+  border-color: rgba(244, 63, 94, 0.7) !important;
+  box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.15);
+}
+
 /* Custom inputs for date/select */
 input[type="date"]::-webkit-calendar-picker-indicator {
   filter: invert(0.8) sepia(100%) saturate(300%) hue-rotate(5deg);

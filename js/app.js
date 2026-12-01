@@ -1,9 +1,11 @@
 /**
- * LankaRide Negombo - Sprint 1 Application Logic
- * Mobile-first, zero-build vanilla JS with live currency toggle & booking modal
+ * LankaRide Negombo - Sprint 2 Application Logic
+ * Mobile-first, zero-build vanilla JS with interactive booking calculator,
+ * weekly discount pricing, add-ons, live currency toggle, and WhatsApp checkout.
  */
 
 const USD_TO_LKR_RATE = 300;
+const WHATSAPP_NUMBER = '94771234567';
 let currentCurrency = 'USD'; // 'USD' or 'LKR'
 let activeCategoryFilter = 'all';
 
@@ -22,7 +24,6 @@ const FLEET_DATA = [
     storage: '18L Under-seat Box',
     priceUsdDaily: 8,
     priceUsdWeekly: 50,
-    // Reliable high-res Unsplash motorbike/scooter images
     image: 'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=800&q=80',
     features: ['2 Clean Helmets Included', 'Phone Mount + USB Charger', 'Third-Party Road Insurance']
   },
@@ -76,6 +77,18 @@ const FLEET_DATA = [
   }
 ];
 
+// Optional Add-Ons Configuration
+const ADDONS_CONFIG = [
+  { id: 'helmet', checkboxId: 'addon-helmet', label: 'Extra Sanitized Helmet', priceUsd: 0, type: 'free' },
+  { id: 'cdw', checkboxId: 'addon-cdw', label: 'Full CDW Insurance', priceUsd: 4, type: 'daily' },
+  { id: 'rack', checkboxId: 'addon-rack', label: 'Surfboard / Luggage Rack', priceUsd: 2, type: 'daily' },
+  { id: 'aac', checkboxId: 'addon-aac', label: 'AAC Driving Permit Fast-Track', priceUsd: 30, type: 'flat' }
+];
+
+// Modal & Booking State
+let activeModalBike = FLEET_DATA[0];
+let activeBookingRef = '#LR-4821';
+
 // Helper: Format Currency
 function formatCurrency(amountUsd, currency = currentCurrency) {
   if (currency === 'LKR') {
@@ -85,13 +98,34 @@ function formatCurrency(amountUsd, currency = currentCurrency) {
   return `$${amountUsd}`;
 }
 
+// Helper: Generate unique Booking Reference ID (e.g., #LR-4821)
+function generateBookingRef() {
+  const num = Math.floor(1000 + Math.random() * 9000);
+  return `#LR-${num}`;
+}
+
+// Helper: Parse YYYY-MM-DD safely in local time
+function parseLocalDate(dateStr) {
+  if (!dateStr) return null;
+  const parts = dateStr.split('-').map(Number);
+  if (parts.length !== 3 || parts.some(isNaN)) return null;
+  return new Date(parts[0], parts[1] - 1, parts[2]);
+}
+
+function formatDateInput(dateObj) {
+  const y = dateObj.getFullYear();
+  const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+  const d = String(dateObj.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
 // Render Fleet Grid
 function renderFleet() {
   const container = document.getElementById('fleet-container');
   if (!container) return;
 
-  const filteredBikes = activeCategoryFilter === 'all' 
-    ? FLEET_DATA 
+  const filteredBikes = activeCategoryFilter === 'all'
+    ? FLEET_DATA
     : FLEET_DATA.filter(b => b.category === activeCategoryFilter);
 
   container.innerHTML = filteredBikes.map(bike => {
@@ -178,7 +212,7 @@ function renderFleet() {
               <span class="inline-block px-2 py-0.5 text-[10px] font-bold text-amber-400 bg-amber-500/10 border border-amber-500/20 rounded-md">
                 Weekly: <span class="price-display-weekly" data-base-usd="${bike.priceUsdWeekly}">${weeklyPrice}</span>
               </span>
-              <div class="text-[10px] text-slate-400 mt-0.5">(~${dailyWeeklyEquivalent}/day)</div>
+              <div class="text-[10px] text-slate-400 mt-0.5 weekly-equiv-display" data-base-usd="${Math.round(bike.priceUsdWeekly / 7)}">(~${dailyWeeklyEquivalent}/day)</div>
             </div>
           </div>
 
@@ -188,7 +222,7 @@ function renderFleet() {
             onclick="openBookingModal('${bike.id}')"
             class="w-full py-3 px-4 rounded-xl font-bold text-sm bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 shadow-lg shadow-amber-500/20 hover:shadow-amber-500/40 active:scale-[0.99] transition-all flex items-center justify-center space-x-2"
           >
-            <span>Select & Book</span>
+            <span>Select &amp; Book</span>
             <i data-lucide="arrow-right" class="w-4 h-4"></i>
           </button>
         </div>
@@ -206,9 +240,8 @@ function setCurrency(currency) {
   if (currentCurrency === currency) return;
   currentCurrency = currency;
 
-  // Update navbar toggle buttons visual state
-  const toggles = document.querySelectorAll('.currency-toggle-btn');
-  toggles.forEach(btn => {
+  // Update all currency toggle buttons visual state (navbar, mobile, modal)
+  document.querySelectorAll('.currency-toggle-btn').forEach(btn => {
     const isTarget = btn.getAttribute('data-currency') === currency;
     if (isTarget) {
       btn.classList.add('bg-amber-500', 'text-slate-950', 'font-bold', 'shadow-md');
@@ -219,7 +252,7 @@ function setCurrency(currency) {
     }
   });
 
-  // Animate and update all prices in fleet
+  // Update prices in fleet grid
   document.querySelectorAll('.price-display').forEach(el => {
     const usd = parseFloat(el.getAttribute('data-base-usd'));
     el.textContent = formatCurrency(usd, currency);
@@ -232,10 +265,37 @@ function setCurrency(currency) {
     el.textContent = formatCurrency(usd, currency);
   });
 
+  document.querySelectorAll('.weekly-equiv-display').forEach(el => {
+    const usd = parseFloat(el.getAttribute('data-base-usd'));
+    el.textContent = `(~${formatCurrency(usd, currency)}/day)`;
+  });
+
+  // Update modal add-on price labels & bike select options
+  updateModalStaticCurrencyLabels();
+
   // If modal is open, re-render modal calculations
   const modal = document.getElementById('booking-modal');
   if (modal && !modal.classList.contains('hidden') && activeModalBike) {
-    updateModalPricing(activeModalBike);
+    recalculateBookingModal();
+  }
+}
+
+function updateModalStaticCurrencyLabels() {
+  document.querySelectorAll('.addon-price-label').forEach(el => {
+    const usd = parseFloat(el.getAttribute('data-usd'));
+    const type = el.getAttribute('data-type');
+    const formatted = formatCurrency(usd, currentCurrency);
+    el.textContent = type === 'daily' ? `+${formatted}/day` : `+${formatted} once`;
+  });
+
+  const bikeSelect = document.getElementById('modal-bike-select');
+  if (bikeSelect) {
+    Array.from(bikeSelect.options).forEach(opt => {
+      const bike = FLEET_DATA.find(b => b.id === opt.value);
+      if (bike) {
+        opt.textContent = `${bike.name} — ${bike.categoryLabel} (${formatCurrency(bike.priceUsdDaily)}/day)`;
+      }
+    });
   }
 }
 
@@ -255,42 +315,83 @@ function setCategoryFilter(category) {
   renderFleet();
 }
 
-// Modal State
-let activeModalBike = null;
-
-function openBookingModal(bikeId) {
-  const bike = FLEET_DATA.find(b => b.id === bikeId);
-  if (!bike) return;
+// Apply selected bike visual metadata in modal
+function setModalBike(bikeId) {
+  const bike = FLEET_DATA.find(b => b.id === bikeId) || FLEET_DATA[0];
   activeModalBike = bike;
 
-  const modal = document.getElementById('booking-modal');
-  if (!modal) return;
-
-  // Populate modal fields
   document.getElementById('modal-bike-name').textContent = bike.name;
   document.getElementById('modal-bike-category').textContent = bike.categoryLabel;
   document.getElementById('modal-bike-img').src = bike.image;
   document.getElementById('modal-bike-engine').textContent = bike.engine;
   document.getElementById('modal-bike-transmission').textContent = bike.transmission;
 
-  // Sync dates from search bar if available
-  const pickupDateInput = document.getElementById('search-pickup-date');
-  const dropoffDateInput = document.getElementById('search-dropoff-date');
-  const locationSelect = document.getElementById('search-location');
+  const bikeSelect = document.getElementById('modal-bike-select');
+  if (bikeSelect) bikeSelect.value = bike.id;
+}
 
-  const pickup = pickupDateInput ? pickupDateInput.value : '';
-  const dropoff = dropoffDateInput ? dropoffDateInput.value : '';
-  const location = locationSelect ? locationSelect.value : 'Negombo Beach Hub (Default)';
+// Open Booking Modal
+function openBookingModal(bikeId = 'dio-110', options = {}) {
+  const modal = document.getElementById('booking-modal');
+  if (!modal) return;
 
-  document.getElementById('modal-pickup-location').textContent = location;
-  document.getElementById('modal-pickup-dates').textContent = (pickup && dropoff) 
-    ? `${pickup} to ${dropoff}` 
-    : 'Flexible Dates (Select on WhatsApp)';
+  // Generate fresh Booking Reference ID
+  activeBookingRef = generateBookingRef();
+  ['modal-booking-ref', 'modal-cta-ref', 'modal-success-ref'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = activeBookingRef;
+  });
 
-  updateModalPricing(bike);
+  // Reset checkout success banner & errors
+  document.getElementById('modal-checkout-success')?.classList.add('hidden');
+  document.getElementById('modal-form-error')?.classList.add('hidden');
+  ['modal-customer-name', 'modal-customer-country', 'modal-customer-phone'].forEach(id => {
+    document.getElementById(id)?.classList.remove('input-error');
+  });
 
-  // Setup WhatsApp CTA href
-  updateWhatsAppLink(bike, location, pickup, dropoff);
+  // Set bike
+  setModalBike(bikeId);
+  updateModalStaticCurrencyLabels();
+
+  // Sync location & dates from Hero search bar
+  const heroLocation = document.getElementById('search-location')?.value || 'Negombo Beach Hub';
+  const heroPickup = document.getElementById('search-pickup-date')?.value || '';
+  const heroReturn = document.getElementById('search-dropoff-date')?.value || '';
+
+  const modalLocation = document.getElementById('modal-pickup-location');
+  const modalPickup = document.getElementById('modal-pickup-date');
+  const modalReturn = document.getElementById('modal-return-date');
+
+  if (modalLocation) modalLocation.value = heroLocation;
+
+  const today = new Date();
+  const minStr = formatDateInput(today);
+
+  if (modalPickup) {
+    modalPickup.min = minStr;
+    modalPickup.value = heroPickup || minStr;
+  }
+
+  if (modalReturn) {
+    modalReturn.min = modalPickup?.value || minStr;
+    if (heroReturn) {
+      modalReturn.value = heroReturn;
+    } else {
+      const fallbackRet = new Date(today);
+      fallbackRet.setDate(fallbackRet.getDate() + 4);
+      modalReturn.value = formatDateInput(fallbackRet);
+    }
+  }
+
+  // Reset add-ons and apply any pre-selected add-ons (e.g. from AAC Permit CTA)
+  ADDONS_CONFIG.forEach(addon => {
+    const cb = document.getElementById(addon.checkboxId);
+    if (cb) {
+      cb.checked = addon.id === 'aac' ? Boolean(options.precheckAac) : false;
+    }
+  });
+
+  recalculateBookingModal();
 
   modal.classList.remove('hidden');
   document.body.classList.add('overflow-hidden');
@@ -298,6 +399,14 @@ function openBookingModal(bikeId) {
   if (window.lucide) {
     window.lucide.createIcons();
   }
+}
+
+function openBookingModalFromHero() {
+  openBookingModal('dio-110');
+}
+
+function openBookingWithPermit() {
+  openBookingModal('dio-110', { precheckAac: true });
 }
 
 function closeBookingModal() {
@@ -308,44 +417,291 @@ function closeBookingModal() {
   }
 }
 
-function updateModalPricing(bike) {
-  const pickupDateInput = document.getElementById('search-pickup-date');
-  const dropoffDateInput = document.getElementById('search-dropoff-date');
-  let days = 3; // sensible default
+// Compute rental duration, weekly discount, add-ons, and grand total
+function calculateBookingBreakdown() {
+  const bike = activeModalBike || FLEET_DATA[0];
+  const pickupStr = document.getElementById('modal-pickup-date')?.value || '';
+  const returnStr = document.getElementById('modal-return-date')?.value || '';
+  const location = document.getElementById('modal-pickup-location')?.value || 'Negombo Beach Hub';
 
-  if (pickupDateInput && dropoffDateInput && pickupDateInput.value && dropoffDateInput.value) {
-    const pDate = new Date(pickupDateInput.value);
-    const dDate = new Date(dropoffDateInput.value);
-    const diffTime = dDate - pDate;
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    if (diffDays > 0) days = diffDays;
+  const pDate = parseLocalDate(pickupStr);
+  const rDate = parseLocalDate(returnStr);
+
+  let diffDays = 0;
+  let isValidDates = false;
+  if (pDate && rDate) {
+    diffDays = Math.round((rDate - pDate) / (1000 * 60 * 60 * 24));
+    isValidDates = diffDays >= 1;
   }
 
-  // Calculate estimated total (if >= 7 days apply weekly discount rate)
-  let estUsd = 0;
-  if (days >= 7) {
-    const weeks = Math.floor(days / 7);
-    const remDays = days % 7;
-    estUsd = (weeks * bike.priceUsdWeekly) + (remDays * bike.priceUsdDaily);
-  } else {
-    estUsd = days * bike.priceUsdDaily;
+  const effectiveDays = isValidDates ? diffDays : 1;
+
+  // Weekly Discount Logic (>= 7 days applies weekly rate)
+  const standardCostUsd = effectiveDays * bike.priceUsdDaily;
+  let baseRentalUsd = standardCostUsd;
+  let weeklySavingsUsd = 0;
+  let weeksApplied = 0;
+  let remDays = effectiveDays;
+
+  if (effectiveDays >= 7) {
+    weeksApplied = Math.floor(effectiveDays / 7);
+    remDays = effectiveDays % 7;
+    baseRentalUsd = (weeksApplied * bike.priceUsdWeekly) + (remDays * bike.priceUsdDaily);
+    weeklySavingsUsd = Math.max(0, standardCostUsd - baseRentalUsd);
   }
 
-  document.getElementById('modal-duration-badge').textContent = `${days} Days Rental`;
-  document.getElementById('modal-daily-rate').textContent = `${formatCurrency(bike.priceUsdDaily)} / day`;
-  document.getElementById('modal-weekly-rate').textContent = `${formatCurrency(bike.priceUsdWeekly)} / week`;
-  document.getElementById('modal-est-total').textContent = formatCurrency(estUsd);
+  // Add-ons Calculation
+  const selectedAddons = [];
+  let addonsTotalUsd = 0;
+
+  ADDONS_CONFIG.forEach(addon => {
+    const cb = document.getElementById(addon.checkboxId);
+    if (cb && cb.checked) {
+      let costUsd = 0;
+      if (addon.type === 'daily') {
+        costUsd = addon.priceUsd * effectiveDays;
+      } else if (addon.type === 'flat') {
+        costUsd = addon.priceUsd;
+      }
+      addonsTotalUsd += costUsd;
+      selectedAddons.push({ ...addon, costUsd });
+    }
+  });
+
+  const grandTotalUsd = baseRentalUsd + addonsTotalUsd;
+
+  return {
+    bike,
+    location,
+    pickupStr,
+    returnStr,
+    isValidDates,
+    days: effectiveDays,
+    weeksApplied,
+    remDays,
+    baseRentalUsd,
+    weeklySavingsUsd,
+    selectedAddons,
+    addonsTotalUsd,
+    grandTotalUsd
+  };
 }
 
-function updateWhatsAppLink(bike, location, pickup, dropoff) {
-  const btn = document.getElementById('modal-whatsapp-btn');
-  if (!btn) return;
+// Update UI inside Booking Modal
+function recalculateBookingModal() {
+  const data = calculateBookingBreakdown();
+  const { bike, days, isValidDates, baseRentalUsd, weeklySavingsUsd, selectedAddons, addonsTotalUsd, grandTotalUsd } = data;
 
-  const phone = '94771234567'; // LankaRide Negombo WhatsApp Hub
-  const daysText = (pickup && dropoff) ? `Dates: ${pickup} to ${dropoff}` : 'Dates: Upcoming trip to Sri Lanka';
-  const text = `Hi LankaRide Negombo! 🌴\nI would like to reserve the *${bike.name}* (${bike.categoryLabel}).\n- Pickup Location: ${location}\n- ${daysText}\n- Currency: ${currentCurrency}\n\nPlease confirm availability and permit requirements! Thank you.`;
+  // Date error state
+  const dateError = document.getElementById('modal-date-error');
+  const returnInput = document.getElementById('modal-return-date');
+  if (!isValidDates) {
+    dateError?.classList.remove('hidden');
+    returnInput?.classList.add('input-error');
+  } else {
+    dateError?.classList.add('hidden');
+    returnInput?.classList.remove('input-error');
+  }
 
-  btn.href = `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+  // Rates strip
+  document.getElementById('modal-daily-rate').textContent = `${formatCurrency(bike.priceUsdDaily)} / day`;
+  document.getElementById('modal-weekly-rate').textContent = `${formatCurrency(bike.priceUsdWeekly)} / wk`;
+
+  // Duration & Discount pill
+  document.getElementById('modal-duration-badge').textContent = `${days} ${days === 1 ? 'Day' : 'Days'}`;
+  const discountPill = document.getElementById('modal-weekly-discount-pill');
+  const discountRow = document.getElementById('modal-discount-row');
+
+  if (weeklySavingsUsd > 0) {
+    discountPill?.classList.remove('hidden');
+    discountRow?.classList.remove('hidden');
+    document.getElementById('modal-discount-amount').textContent = `-${formatCurrency(weeklySavingsUsd)}`;
+  } else {
+    discountPill?.classList.add('hidden');
+    discountRow?.classList.add('hidden');
+  }
+
+  // Base rental label & cost
+  const baseLabel = days >= 7
+    ? `Bike Rental (${days} days • Weekly Rate):`
+    : `Bike Rental (${days} ${days === 1 ? 'day' : 'days'}):`;
+  document.getElementById('modal-base-label').textContent = baseLabel;
+  document.getElementById('modal-base-total').textContent = formatCurrency(baseRentalUsd);
+
+  // Add-ons row
+  const addonsRow = document.getElementById('modal-addons-row');
+  if (selectedAddons.length > 0) {
+    addonsRow?.classList.remove('hidden');
+    document.getElementById('modal-addons-label').textContent = `Add-ons (${selectedAddons.map(a => a.label).join(', ')}):`;
+    document.getElementById('modal-addons-total').textContent = addonsTotalUsd === 0 ? 'Free' : `+${formatCurrency(addonsTotalUsd)}`;
+  } else {
+    addonsRow?.classList.add('hidden');
+  }
+
+  // Grand total + secondary currency hint
+  document.getElementById('modal-est-total').textContent = formatCurrency(grandTotalUsd);
+  const altCurrency = currentCurrency === 'USD' ? 'LKR' : 'USD';
+  document.getElementById('modal-secondary-total').textContent = `≈ ${formatCurrency(grandTotalUsd, altCurrency)}`;
+}
+
+// Build formatted WhatsApp Checkout URL
+function buildWhatsAppCheckoutUrl(data, customer) {
+  const {
+    bike,
+    location,
+    pickupStr,
+    returnStr,
+    days,
+    baseRentalUsd,
+    weeklySavingsUsd,
+    selectedAddons,
+    grandTotalUsd
+  } = data;
+
+  const addonsText = selectedAddons.length > 0
+    ? selectedAddons.map(a => `  • ${a.label}: ${a.costUsd === 0 ? 'Free' : formatCurrency(a.costUsd)}`).join('\n')
+    : '  • None selected (Standard 2 Helmets + Mount included)';
+
+  const discountNote = weeklySavingsUsd > 0
+    ? ` (Weekly discount saved ${formatCurrency(weeklySavingsUsd)})`
+    : '';
+
+  const altCurrency = currentCurrency === 'USD' ? 'LKR' : 'USD';
+
+  const message = [
+    `*LankaRide Negombo — Booking Request* 🏍️🌴`,
+    `*Booking Ref:* ${activeBookingRef}`,
+    ``,
+    `*Vehicle:* ${bike.name} (${bike.categoryLabel})`,
+    `*Pickup Location:* ${location}`,
+    `*Dates:* ${pickupStr} to ${returnStr} (${days} ${days === 1 ? 'Day' : 'Days'})`,
+    ``,
+    `*Pricing Summary (${currentCurrency}):*`,
+    `• Base Bike Rental: ${formatCurrency(baseRentalUsd)}${discountNote}`,
+    `• Optional Add-ons:`,
+    addonsText,
+    `• *Grand Total:* ${formatCurrency(grandTotalUsd)} (≈ ${formatCurrency(grandTotalUsd, altCurrency)})`,
+    ``,
+    `*Rider Details:*`,
+    `• Name: ${customer.name}`,
+    `• Country: ${customer.country}`,
+    `• WhatsApp/Phone: ${customer.phone}`,
+    ``,
+    `Please confirm availability and handover instructions!`
+  ].join('\n');
+
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+}
+
+// Wire up Modal interactive listeners
+function setupBookingModalEvents() {
+  const modal = document.getElementById('booking-modal');
+  const bikeSelect = document.getElementById('modal-bike-select');
+  const pickupInput = document.getElementById('modal-pickup-date');
+  const returnInput = document.getElementById('modal-return-date');
+  const locationSelect = document.getElementById('modal-pickup-location');
+  const form = document.getElementById('booking-checkout-form');
+
+  if (modal) {
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeBookingModal();
+    });
+  }
+
+  if (bikeSelect) {
+    bikeSelect.addEventListener('change', (e) => {
+      setModalBike(e.target.value);
+      recalculateBookingModal();
+    });
+  }
+
+  if (pickupInput) {
+    pickupInput.addEventListener('change', () => {
+      const pDate = parseLocalDate(pickupInput.value);
+      const rDate = parseLocalDate(returnInput?.value);
+      if (pDate && returnInput) {
+        returnInput.min = pickupInput.value;
+        if (!rDate || rDate <= pDate) {
+          const nextDay = new Date(pDate);
+          nextDay.setDate(nextDay.getDate() + 1);
+          returnInput.value = formatDateInput(nextDay);
+        }
+      }
+      recalculateBookingModal();
+    });
+  }
+
+  if (returnInput) {
+    returnInput.addEventListener('change', recalculateBookingModal);
+  }
+
+  if (locationSelect) {
+    locationSelect.addEventListener('change', () => {
+      const heroLoc = document.getElementById('search-location');
+      if (heroLoc) heroLoc.value = locationSelect.value;
+    });
+  }
+
+  ADDONS_CONFIG.forEach(addon => {
+    const cb = document.getElementById(addon.checkboxId);
+    if (cb) {
+      cb.addEventListener('change', recalculateBookingModal);
+    }
+  });
+
+  if (form) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const data = calculateBookingBreakdown();
+      const nameInput = document.getElementById('modal-customer-name');
+      const countryInput = document.getElementById('modal-customer-country');
+      const phoneInput = document.getElementById('modal-customer-phone');
+      const formError = document.getElementById('modal-form-error');
+
+      const customer = {
+        name: nameInput?.value.trim() || '',
+        country: countryInput?.value.trim() || '',
+        phone: phoneInput?.value.trim() || ''
+      };
+
+      [nameInput, countryInput, phoneInput].forEach(el => el?.classList.remove('input-error'));
+      formError?.classList.add('hidden');
+
+      let hasError = false;
+      if (!data.isValidDates) {
+        hasError = true;
+      }
+      if (!customer.name) {
+        nameInput?.classList.add('input-error');
+        hasError = true;
+      }
+      if (!customer.country) {
+        countryInput?.classList.add('input-error');
+        hasError = true;
+      }
+      if (!customer.phone) {
+        phoneInput?.classList.add('input-error');
+        hasError = true;
+      }
+
+      if (hasError) {
+        formError?.classList.remove('hidden');
+        if (window.lucide) window.lucide.createIcons();
+        return;
+      }
+
+      const waUrl = buildWhatsAppCheckoutUrl(data, customer);
+      const fallbackLink = document.getElementById('modal-whatsapp-fallback-link');
+      const successBox = document.getElementById('modal-checkout-success');
+
+      if (fallbackLink) fallbackLink.href = waUrl;
+      successBox?.classList.remove('hidden');
+
+      showToast(`Booking ${activeBookingRef} ready! Opening WhatsApp checkout...`);
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    });
+  }
 }
 
 // Quick Search Bar Handling
@@ -357,19 +713,32 @@ function setupQuickSearch() {
   const nextWeek = new Date(tomorrow);
   nextWeek.setDate(nextWeek.getDate() + 4);
 
-  const formatDate = (d) => d.toISOString().split('T')[0];
-
   const pickupInput = document.getElementById('search-pickup-date');
   const dropoffInput = document.getElementById('search-dropoff-date');
 
   if (pickupInput && !pickupInput.value) {
-    pickupInput.value = formatDate(tomorrow);
-    pickupInput.min = formatDate(today);
+    pickupInput.value = formatDateInput(tomorrow);
+    pickupInput.min = formatDateInput(today);
   }
 
   if (dropoffInput && !dropoffInput.value) {
-    dropoffInput.value = formatDate(nextWeek);
-    dropoffInput.min = formatDate(tomorrow);
+    dropoffInput.value = formatDateInput(nextWeek);
+    dropoffInput.min = formatDateInput(tomorrow);
+  }
+
+  if (pickupInput && dropoffInput) {
+    pickupInput.addEventListener('change', () => {
+      const pDate = parseLocalDate(pickupInput.value);
+      const dDate = parseLocalDate(dropoffInput.value);
+      if (pDate) {
+        dropoffInput.min = pickupInput.value;
+        if (!dDate || dDate <= pDate) {
+          const nextDay = new Date(pDate);
+          nextDay.setDate(nextDay.getDate() + 1);
+          dropoffInput.value = formatDateInput(nextDay);
+        }
+      }
+    });
   }
 
   const searchForm = document.getElementById('quick-search-form');
@@ -380,8 +749,6 @@ function setupQuickSearch() {
       if (fleetSection) {
         fleetSection.scrollIntoView({ behavior: 'smooth' });
       }
-
-      // Flash toast notification
       showToast(`Showing bikes ready for pickup at ${document.getElementById('search-location').value}!`);
     });
   }
@@ -435,7 +802,6 @@ function setupMobileMenu() {
   menuBtn.addEventListener('click', () => toggle(true));
   if (closeBtn) closeBtn.addEventListener('click', () => toggle(false));
 
-  // Close on link click
   drawer.querySelectorAll('a').forEach(a => {
     a.addEventListener('click', () => toggle(false));
   });
@@ -445,9 +811,9 @@ function setupMobileMenu() {
 document.addEventListener('DOMContentLoaded', () => {
   renderFleet();
   setupQuickSearch();
+  setupBookingModalEvents();
   setupMobileMenu();
 
-  // Close modal on escape key
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closeBookingModal();
   });

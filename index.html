@@ -292,7 +292,7 @@
               </div>
             </div>
 
-            <!-- Quick Availability Search Bar (Smoothly scrolls to fleet) -->
+            <!-- Quick Availability Search Bar (Smoothly scrolls to fleet or opens Booking Calculator) -->
             <div class="pt-2">
               <form id="quick-search-form" class="glass-card p-4 sm:p-5 rounded-2xl border border-white/15 shadow-2xl space-y-3.5">
                 
@@ -303,9 +303,9 @@
                       <i data-lucide="map-pin" class="w-3.5 h-3.5 text-amber-400"></i> Pickup Location
                     </label>
                     <select id="search-location" class="w-full bg-slate-900/90 text-white text-xs sm:text-sm rounded-xl px-3 py-2.5 border border-white/10 focus:border-amber-400 focus:outline-none">
-                      <option value="Negombo Beach Hub (Default)" selected>Negombo Beach Hub (Lewis Place)</option>
-                      <option value="Bandaranaike Airport (BIA Arrivals)">Bandaranaike Airport (BIA Terminal)</option>
-                      <option value="Colombo Fort Station">Colombo Fort / City Delivery</option>
+                      <option value="Negombo Beach Hub" selected>Negombo Beach Hub (Lewis Place)</option>
+                      <option value="BIA Airport Arrivals">BIA Airport Arrivals (Terminal Meetup)</option>
+                      <option value="Colombo Hotel">Colombo Hotel (City Delivery)</option>
                     </select>
                   </div>
 
@@ -334,14 +334,25 @@
                   </div>
                 </div>
 
-                <!-- Submit / Scroll CTA -->
-                <button 
-                  type="submit" 
-                  class="w-full py-3 px-6 rounded-xl font-bold text-xs sm:text-sm uppercase tracking-wider bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 shadow-lg shadow-amber-500/25 active:scale-[0.99] transition-all flex items-center justify-center space-x-2"
-                >
-                  <i data-lucide="search" class="w-4 h-4"></i>
-                  <span>Find Available Bikes</span>
-                </button>
+                <!-- Submit / Scroll + Instant Calculator CTAs -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <button 
+                    type="submit" 
+                    class="w-full py-3 px-4 rounded-xl font-bold text-xs sm:text-sm uppercase tracking-wider bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 shadow-lg shadow-amber-500/25 active:scale-[0.99] transition-all flex items-center justify-center space-x-2"
+                  >
+                    <i data-lucide="search" class="w-4 h-4"></i>
+                    <span>Find Available Bikes</span>
+                  </button>
+                  <button 
+                    type="button"
+                    id="hero-open-calculator-btn"
+                    onclick="openBookingModalFromHero()"
+                    class="w-full py-3 px-4 rounded-xl font-bold text-xs sm:text-sm uppercase tracking-wider bg-slate-800/90 hover:bg-slate-700 text-amber-300 border border-amber-500/30 active:scale-[0.99] transition-all flex items-center justify-center space-x-2"
+                  >
+                    <i data-lucide="calculator" class="w-4 h-4"></i>
+                    <span>Booking Calculator</span>
+                  </button>
+                </div>
 
               </form>
             </div>
@@ -424,7 +435,7 @@
           <div class="space-y-2 max-w-xl">
             <div class="inline-flex items-center space-x-2 text-xs font-bold text-amber-400 tracking-wider uppercase">
               <i data-lucide="award" class="w-4 h-4"></i>
-              <span>Sprint 1 Fleet Showcase</span>
+              <span>Island-Tested Fleet • Instant Booking</span>
             </div>
             <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight font-heading">
               Our Island-Tested Rental Fleet
@@ -542,74 +553,138 @@
       </div>
     </section>
 
-    <!-- 5. DRIVING PERMITS (AAC) & WHY RENT WITH US -->
+    <!-- 5. DEDICATED SRI LANKA DRIVING PERMIT (AAC) 3-STEP TOURIST GUIDE & WHY RENT WITH US -->
     <section id="permits" class="py-16 md:py-24 relative bg-[#0e1320] border-t border-b border-white/5">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-          
-          <!-- Left: Sri Lanka Driving Permits Explained -->
-          <div class="space-y-6">
-            <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-semibold">
-              <i data-lucide="file-check" class="w-3.5 h-3.5"></i>
-              <span>Official Sri Lanka Driving Regulations</span>
-            </div>
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
 
-            <h2 class="text-3xl sm:text-4xl font-extrabold text-white font-heading">
-              Sri Lanka Driving Permit (AAC) Support
-            </h2>
-
-            <p class="text-sm text-slate-300 leading-relaxed">
-              Sri Lankan law requires international riders to endorse their home country license or 1949/1968 International Driving Permit (IDP) through the <strong class="text-white">Automobile Association of Ceylon (AAC)</strong> or the Department of Motor Traffic.
-            </p>
-
-            <div class="space-y-4">
-              <div class="glass-card p-4 rounded-xl border border-white/10 flex items-start space-x-3.5">
-                <i data-lucide="check-circle-2" class="w-5 h-5 text-amber-400 shrink-0 mt-0.5"></i>
-                <div>
-                  <h4 class="text-sm font-bold text-white">We Prepare Your Paperwork in Advance</h4>
-                  <p class="text-xs text-slate-400 mt-0.5">Send us your passport & license scans before your flight, and our Negombo team can have your temporary permit validated and waiting for you.</p>
-                </div>
+        <!-- Section Intro + 3-Step Tourist Permit Guide -->
+        <div class="space-y-8">
+          <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div class="space-y-3 max-w-2xl">
+              <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-semibold">
+                <i data-lucide="file-check" class="w-3.5 h-3.5"></i>
+                <span>Official Sri Lanka Driving Regulations • AAC Guide</span>
               </div>
 
-              <div class="glass-card p-4 rounded-xl border border-white/10 flex items-start space-x-3.5">
-                <i data-lucide="check-circle-2" class="w-5 h-5 text-amber-400 shrink-0 mt-0.5"></i>
-                <div>
-                  <h4 class="text-sm font-bold text-white">100% Police & Checkpoint Legal</h4>
-                  <p class="text-xs text-slate-400 mt-0.5">Ride through Ella, Kandy, or Weligama without hassle. All our motorbikes carry updated revenue licenses and certified third-party insurance stickers.</p>
-                </div>
-              </div>
+              <h2 class="text-3xl sm:text-4xl font-extrabold text-white font-heading">
+                Sri Lanka Driving Permit (AAC) — 3-Step Tourist Guide
+              </h2>
+
+              <p class="text-sm text-slate-300 leading-relaxed">
+                Riding legally in Sri Lanka protects you at police checkpoints and keeps your travel &amp; CDW insurance valid. Follow these 3 simple steps—or let our Negombo team fast-track your <strong class="text-white">Automobile Association of Ceylon (AAC)</strong> endorsement before you land.
+              </p>
             </div>
 
-            <div class="pt-2">
+            <!-- Permit Action Buttons -->
+            <div class="flex flex-col sm:flex-row gap-3 shrink-0">
               <a 
-                href="https://wa.me/94771234567?text=Hi%20LankaRide!%20Can%20you%20help%20me%20with%20my%20Sri%20Lanka%20driving%20permit%20(AAC)%20paperwork?" 
+                id="request-permit-assistance-btn"
+                href="https://wa.me/94771234567?text=Hi%20LankaRide%20Negombo!%20%F0%9F%AA%AA%20I%20would%20like%20to%20request%20Sri%20Lanka%20Driving%20Permit%20(AAC%20Endorsement)%20Fast-Track%20Assistance%20(%2430).%20Please%20let%20me%20know%20which%20documents%20to%20send!" 
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex items-center space-x-2 text-xs font-bold text-amber-400 hover:text-amber-300 uppercase tracking-wider"
+                class="px-5 py-3 rounded-xl font-bold text-xs sm:text-sm bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 shadow-lg shadow-amber-500/20 active:scale-[0.99] transition-all inline-flex items-center justify-center space-x-2"
               >
-                <span>Ask our permit specialist on WhatsApp</span>
-                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                <i data-lucide="file-signature" class="w-4 h-4"></i>
+                <span>Request Permit Assistance</span>
               </a>
+              <button 
+                type="button"
+                onclick="openBookingWithPermit()"
+                class="px-5 py-3 rounded-xl font-bold text-xs sm:text-sm bg-slate-800/90 hover:bg-slate-700 text-amber-300 border border-amber-500/30 active:scale-[0.99] transition-all inline-flex items-center justify-center space-x-2"
+              >
+                <i data-lucide="calculator" class="w-4 h-4"></i>
+                <span>Book Bike + Permit ($30)</span>
+              </button>
             </div>
           </div>
 
-          <!-- Right: Why Rent With Us Feature Grid -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- 3-Step AAC Permit Cards -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Step 1 -->
+            <div class="glass-card p-6 rounded-2xl border border-white/10 hover:border-amber-500/30 transition-all flex flex-col justify-between space-y-4">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="px-3 py-1 rounded-lg bg-amber-500/15 text-amber-400 text-xs font-bold uppercase tracking-wider border border-amber-500/25">
+                    Step 01
+                  </span>
+                  <i data-lucide="id-card" class="w-5 h-5 text-amber-400"></i>
+                </div>
+                <h3 class="text-lg font-bold text-white font-heading">Home License + IDP</h3>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  Carry your valid national driver’s license along with a <strong class="text-white">1949 or 1968 International Driving Permit (IDP)</strong> showing Motorcycle Class <strong class="text-amber-300">A / A1</strong> (for motorbikes &amp; scooters above 50cc).
+                </p>
+              </div>
+              <div class="pt-3 border-t border-white/5 text-[11px] text-slate-400 flex items-center gap-1.5">
+                <i data-lucide="info" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
+                <span>Digital copies accepted for pre-processing</span>
+              </div>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="glass-card p-6 rounded-2xl border border-white/10 hover:border-amber-500/30 transition-all flex flex-col justify-between space-y-4">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="px-3 py-1 rounded-lg bg-amber-500/15 text-amber-400 text-xs font-bold uppercase tracking-wider border border-amber-500/25">
+                    Step 02
+                  </span>
+                  <i data-lucide="stamp" class="w-5 h-5 text-amber-400"></i>
+                </div>
+                <h3 class="text-lg font-bold text-white font-heading">AAC Local Endorsement</h3>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  An IDP alone is not sufficient in Sri Lanka—it must be locally endorsed by the <strong class="text-white">Automobile Association of Ceylon (AAC)</strong> in Colombo or the Department of Motor Traffic (DMT).
+                </p>
+              </div>
+              <div class="pt-3 border-t border-white/5 text-[11px] text-slate-400 flex items-center gap-1.5">
+                <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
+                <span>100% compliant at police &amp; checkpoint stops</span>
+              </div>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="glass-card p-6 rounded-2xl border border-amber-500/30 hover:border-amber-500/50 transition-all flex flex-col justify-between space-y-4 bg-gradient-to-b from-amber-500/5 to-transparent">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="px-3 py-1 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold uppercase tracking-wider">
+                    Step 03 • Fast-Track
+                  </span>
+                  <i data-lucide="zap" class="w-5 h-5 text-amber-400"></i>
+                </div>
+                <h3 class="text-lg font-bold text-white font-heading">Skip the Colombo Queue</h3>
+                <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  Skip spending half a day in Colombo traffic. Send your passport &amp; IDP photos before your flight—we arrange your <strong class="text-white">AAC Endorsement</strong> for a flat <strong class="text-amber-300">$30 one-time</strong> fee, ready at bike handover.
+                </p>
+              </div>
+              <div class="pt-3 border-t border-white/10 text-[11px] text-amber-300 font-semibold flex items-center gap-1.5">
+                <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
+                <span>Delivered with your bike at BIA or Negombo</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Why Rent With Us Feature Grid -->
+        <div class="pt-4 border-t border-white/5">
+          <div class="flex items-center justify-between mb-6">
+            <h3 class="text-lg sm:text-xl font-bold text-white font-heading">Every LankaRide Rental Includes</h3>
+            <span class="text-xs text-emerald-400 font-semibold flex items-center gap-1.5">
+              <i data-lucide="check-circle" class="w-4 h-4"></i> Zero Hidden Fees
+            </span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             
             <div class="glass-card p-5 rounded-2xl border border-white/10 hover:border-amber-500/30 transition-all">
               <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center mb-3">
                 <i data-lucide="hard-hat" class="w-5 h-5"></i>
               </div>
-              <h3 class="text-sm font-bold text-white mb-1">Free 2 Sanitized Helmets</h3>
-              <p class="text-xs text-slate-400 leading-relaxed">Clean, DOT-certified open/full-face helmets with clear visors suitable for tropical riding.</p>
+              <h4 class="text-sm font-bold text-white mb-1">Free 2 Sanitized Helmets</h4>
+              <p class="text-xs text-slate-400 leading-relaxed">Clean, DOT-certified helmets with clear visors suitable for tropical riding.</p>
             </div>
 
             <div class="glass-card p-5 rounded-2xl border border-white/10 hover:border-amber-500/30 transition-all">
               <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center mb-3">
                 <i data-lucide="smartphone" class="w-5 h-5"></i>
               </div>
-              <h3 class="text-sm font-bold text-white mb-1">Waterproof Phone Mount</h3>
+              <h4 class="text-sm font-bold text-white mb-1">Waterproof Phone Mount</h4>
               <p class="text-xs text-slate-400 leading-relaxed">Secure handlebar mount for effortless Google Maps navigation across all mountain passes.</p>
             </div>
 
@@ -617,7 +692,7 @@
               <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center mb-3">
                 <i data-lucide="package" class="w-5 h-5"></i>
               </div>
-              <h3 class="text-sm font-bold text-white mb-1">Free Luggage Storage</h3>
+              <h4 class="text-sm font-bold text-white mb-1">Free Luggage Storage</h4>
               <p class="text-xs text-slate-400 leading-relaxed">Leave your large suitcases safely at our Negombo hub while you ride light around the island.</p>
             </div>
 
@@ -625,12 +700,11 @@
               <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center mb-3">
                 <i data-lucide="life-buoy" class="w-5 h-5"></i>
               </div>
-              <h3 class="text-sm font-bold text-white mb-1">English Roadside SOS</h3>
+              <h4 class="text-sm font-bold text-white mb-1">English Roadside SOS</h4>
               <p class="text-xs text-slate-400 leading-relaxed">Dedicated English WhatsApp hotline with island-wide garage contacts in case of punctures.</p>
             </div>
 
           </div>
-
         </div>
 
       </div>
@@ -729,113 +803,297 @@
 
   </main>
 
-  <!-- 7. SPRINT 1 BOOKING PREVIEW MODAL -->
-  <div id="booking-modal" class="fixed inset-0 z-50 modal-backdrop hidden flex items-center justify-center p-4">
-    <div class="glass-card w-full max-w-lg rounded-3xl border border-white/20 p-6 sm:p-8 space-y-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+  <!-- 7. SPRINT 2 INTERACTIVE BOOKING CALCULATOR & WHATSAPP CHECKOUT MODAL -->
+  <div id="booking-modal" class="fixed inset-0 z-50 modal-backdrop hidden flex items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="modal-bike-name">
+    <div class="glass-card w-full max-w-2xl rounded-3xl border border-white/20 p-5 sm:p-7 space-y-5 shadow-2xl max-h-[92vh] overflow-y-auto">
       
       <!-- Modal Header -->
-      <div class="flex items-start justify-between">
-        <div>
-          <span id="modal-bike-category" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30 uppercase tracking-wide">
-            Automatic Scooter
-          </span>
-          <h3 id="modal-bike-name" class="text-2xl font-bold text-white mt-1.5 font-heading">Honda Dio 110 CC</h3>
-        </div>
-        <button onclick="closeBookingModal()" aria-label="Close modal" class="p-2 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition-colors">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-
-      <!-- Bike Preview Thumbnail & Engine -->
-      <div class="flex items-center space-x-4 bg-slate-900/80 p-3 rounded-2xl border border-white/10">
-        <img id="modal-bike-img" src="" alt="Selected Bike" class="w-20 h-16 object-cover rounded-xl shrink-0 bg-slate-800" />
-        <div class="text-xs space-y-1">
-          <div class="text-slate-300 font-semibold flex items-center gap-1.5">
-            <i data-lucide="gauge" class="w-3.5 h-3.5 text-amber-400"></i>
-            <span id="modal-bike-engine">110 CC</span>
+      <div class="flex items-start justify-between gap-3 pb-4 border-b border-white/10">
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="modal-bike-category" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30 uppercase tracking-wide">
+              Automatic Scooter
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono">
+              Ref: <span id="modal-booking-ref">#LR-4821</span>
+            </span>
           </div>
-          <div class="text-slate-400 flex items-center gap-1.5">
-            <i data-lucide="cog" class="w-3.5 h-3.5 text-amber-400"></i>
-            <span id="modal-bike-transmission">Automatic CVT</span>
+          <h3 id="modal-bike-name" class="text-xl sm:text-2xl font-bold text-white font-heading">Honda Dio 110 CC</h3>
+        </div>
+
+        <div class="flex items-center space-x-2 shrink-0">
+          <!-- Modal Currency Toggle -->
+          <div class="bg-slate-900/90 p-0.5 rounded-xl border border-white/10 flex items-center text-[11px]">
+            <button 
+              type="button" 
+              onclick="setCurrency('USD')" 
+              data-currency="USD"
+              class="currency-toggle-btn px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-bold transition-all"
+            >
+              USD
+            </button>
+            <button 
+              type="button" 
+              onclick="setCurrency('LKR')" 
+              data-currency="LKR"
+              class="currency-toggle-btn px-2.5 py-1 rounded-lg text-slate-400 hover:text-white font-medium transition-all"
+            >
+              LKR
+            </button>
+          </div>
+          <button type="button" onclick="closeBookingModal()" aria-label="Close modal" class="p-2 text-slate-400 hover:text-white rounded-xl hover:bg-slate-800 transition-colors">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bike Selector & Preview Strip -->
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 bg-slate-900/80 p-3.5 rounded-2xl border border-white/10 items-center">
+        <div class="sm:col-span-5 flex items-center space-x-3">
+          <img id="modal-bike-img" src="" alt="Selected Bike" class="w-20 h-16 object-cover rounded-xl shrink-0 bg-slate-800" />
+          <div class="text-xs space-y-1 min-w-0">
+            <div class="text-slate-200 font-semibold flex items-center gap-1.5 truncate">
+              <i data-lucide="gauge" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
+              <span id="modal-bike-engine" class="truncate">110 CC</span>
+            </div>
+            <div class="text-slate-400 flex items-center gap-1.5 truncate">
+              <i data-lucide="cog" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
+              <span id="modal-bike-transmission" class="truncate">Automatic CVT</span>
+            </div>
+            <div class="text-[11px] text-amber-400 font-semibold">
+              <span id="modal-daily-rate">$8 / day</span> • <span id="modal-weekly-rate">$50 / wk</span>
+            </div>
           </div>
         </div>
-      </div>
 
-      <!-- Reservation Summary -->
-      <div class="space-y-3 text-xs bg-slate-900/60 p-4 rounded-2xl border border-white/5">
-        <div class="flex justify-between items-center text-slate-300">
-          <span class="text-slate-400">Pickup Location:</span>
-          <span id="modal-pickup-location" class="font-semibold text-white">Negombo Beach Hub</span>
-        </div>
-        <div class="flex justify-between items-center text-slate-300">
-          <span class="text-slate-400">Rental Schedule:</span>
-          <span id="modal-pickup-dates" class="font-semibold text-white">Select Dates</span>
-        </div>
-        <div class="flex justify-between items-center text-slate-300">
-          <span class="text-slate-400">Daily Rate:</span>
-          <span id="modal-daily-rate" class="font-semibold text-amber-400">$8 / day</span>
-        </div>
-        <div class="flex justify-between items-center text-slate-300">
-          <span class="text-slate-400">Weekly Discounted Rate:</span>
-          <span id="modal-weekly-rate" class="font-semibold text-amber-400">$50 / week</span>
-        </div>
-        <div class="pt-2 border-t border-white/10 flex justify-between items-center text-sm font-bold">
-          <span class="text-white flex items-center gap-1.5">
-            <span>Estimated Total:</span>
-            <span id="modal-duration-badge" class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-normal">3 Days</span>
-          </span>
-          <span id="modal-est-total" class="text-xl text-amber-400 font-black">$24</span>
+        <div class="sm:col-span-7 space-y-1">
+          <label for="modal-bike-select" class="block text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Change Vehicle</label>
+          <select id="modal-bike-select" class="w-full bg-slate-950 text-white text-xs sm:text-sm rounded-xl px-3 py-2 border border-white/10 focus:border-amber-400 focus:outline-none">
+            <option value="dio-110">Honda Dio 110 CC — Automatic Scooter ($8/day)</option>
+            <option value="ntorq-125">TVS NTORQ 125 CC — Sporty Smart Scooter ($10/day)</option>
+            <option value="xpulse-200">Hero XPulse 200 CC 4V — Dual-Sport Adventure ($16/day)</option>
+            <option value="classic-350">Royal Enfield Classic 350 CC — Retro Cruiser ($22/day)</option>
+          </select>
         </div>
       </div>
 
-      <!-- Inclusions Reminder -->
-      <div class="grid grid-cols-2 gap-2 text-[11px] text-slate-300">
-        <div class="flex items-center space-x-1.5">
-          <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
-          <span>2 Sanitized Helmets</span>
-        </div>
-        <div class="flex items-center space-x-1.5">
-          <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
-          <span>Phone Mount & Charger</span>
-        </div>
-        <div class="flex items-center space-x-1.5">
-          <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
-          <span>Unlimited Kilometers</span>
-        </div>
-        <div class="flex items-center space-x-1.5">
-          <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
-          <span>24/7 Island Roadside SOS</span>
-        </div>
-      </div>
+      <!-- Booking Form -->
+      <form id="booking-checkout-form" class="space-y-5" novalidate>
 
-      <!-- Sprint 2 Notice -->
-      <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-start space-x-3 text-xs">
-        <i data-lucide="sparkles" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
-        <div class="text-amber-200">
-          <strong class="font-bold text-amber-300">Sprint 1 Preview:</strong> Automated card checkout & dynamic multi-day calendar calculator will activate in Sprint 2. Click below for instant WhatsApp reservation with the Negombo garage!
-        </div>
-      </div>
+        <!-- Step A: Trip Details (Location & Dates) -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+              <i data-lucide="calendar-range" class="w-3.5 h-3.5"></i>
+              <span>1. Trip Schedule &amp; Pickup</span>
+            </h4>
+            <div class="flex items-center gap-2">
+              <span id="modal-weekly-discount-pill" class="hidden text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold">
+                Weekly Discount Applied
+              </span>
+              <span id="modal-duration-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-bold">
+                4 Days
+              </span>
+            </div>
+          </div>
 
-      <!-- Actions -->
-      <div class="space-y-2 pt-2">
-        <a 
-          id="modal-whatsapp-btn" 
-          href="#" 
-          target="_blank"
-          rel="noopener noreferrer"
-          class="w-full py-3.5 px-4 rounded-xl font-bold text-sm bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 shadow-lg shadow-emerald-500/20 active:scale-[0.99] transition-all flex items-center justify-center space-x-2"
-        >
-          <i data-lucide="message-circle" class="w-4 h-4"></i>
-          <span>Reserve via WhatsApp (Instant Reply)</span>
-        </a>
-        <button 
-          type="button" 
-          onclick="closeBookingModal()"
-          class="w-full py-2.5 text-xs text-slate-400 hover:text-white transition-colors"
-        >
-          Back to Fleet
-        </button>
-      </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="space-y-1">
+              <label for="modal-pickup-location" class="block text-[11px] font-medium text-slate-300">Pickup Location</label>
+              <select id="modal-pickup-location" class="w-full bg-slate-900/90 text-white text-xs rounded-xl px-3 py-2.5 border border-white/10 focus:border-amber-400 focus:outline-none">
+                <option value="Negombo Beach Hub">Negombo Beach Hub</option>
+                <option value="BIA Airport Arrivals">BIA Airport Arrivals</option>
+                <option value="Colombo Hotel">Colombo Hotel</option>
+              </select>
+            </div>
+
+            <div class="space-y-1">
+              <label for="modal-pickup-date" class="block text-[11px] font-medium text-slate-300">Pickup Date</label>
+              <input 
+                type="date" 
+                id="modal-pickup-date" 
+                class="w-full bg-slate-900/90 text-white text-xs rounded-xl px-3 py-2.5 border border-white/10 focus:border-amber-400 focus:outline-none"
+                required
+              />
+            </div>
+
+            <div class="space-y-1">
+              <label for="modal-return-date" class="block text-[11px] font-medium text-slate-300">Return Date</label>
+              <input 
+                type="date" 
+                id="modal-return-date" 
+                class="w-full bg-slate-900/90 text-white text-xs rounded-xl px-3 py-2.5 border border-white/10 focus:border-amber-400 focus:outline-none"
+                required
+              />
+            </div>
+          </div>
+          <p id="modal-date-error" class="hidden text-[11px] text-rose-400 flex items-center gap-1">
+            <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>
+            <span>Return date must be at least 1 day after pickup date.</span>
+          </p>
+        </div>
+
+        <!-- Step B: Optional Add-ons -->
+        <div class="space-y-2.5">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+            <span>2. Optional Add-Ons &amp; Permit Support</span>
+          </h4>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <!-- Add-on 1: Extra Sanitized Helmet (Free) -->
+            <label class="addon-option flex items-start space-x-3 p-3 rounded-xl bg-slate-900/70 border border-white/10 hover:border-amber-500/40 cursor-pointer transition-all">
+              <input type="checkbox" id="addon-helmet" data-addon-id="helmet" class="mt-0.5 rounded border-slate-600 bg-slate-800 text-amber-500 focus:ring-amber-500" />
+              <div class="flex-1 text-xs">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-semibold text-white">Extra Sanitized Helmet</span>
+                  <span class="text-emerald-400 font-bold shrink-0">Free</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-0.5">Additional DOT helmet for pillion passenger</p>
+              </div>
+            </label>
+
+            <!-- Add-on 2: Full CDW Insurance ($4/day) -->
+            <label class="addon-option flex items-start space-x-3 p-3 rounded-xl bg-slate-900/70 border border-white/10 hover:border-amber-500/40 cursor-pointer transition-all">
+              <input type="checkbox" id="addon-cdw" data-addon-id="cdw" class="mt-0.5 rounded border-slate-600 bg-slate-800 text-amber-500 focus:ring-amber-500" />
+              <div class="flex-1 text-xs">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-semibold text-white">Full CDW Insurance</span>
+                  <span class="addon-price-label text-amber-400 font-bold shrink-0" data-usd="4" data-type="daily">+$4/day</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-0.5">Collision Damage Waiver zero-stress cover</p>
+              </div>
+            </label>
+
+            <!-- Add-on 3: Surfboard / Luggage Rack ($2/day) -->
+            <label class="addon-option flex items-start space-x-3 p-3 rounded-xl bg-slate-900/70 border border-white/10 hover:border-amber-500/40 cursor-pointer transition-all">
+              <input type="checkbox" id="addon-rack" data-addon-id="rack" class="mt-0.5 rounded border-slate-600 bg-slate-800 text-amber-500 focus:ring-amber-500" />
+              <div class="flex-1 text-xs">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-semibold text-white">Surfboard / Luggage Rack</span>
+                  <span class="addon-price-label text-amber-400 font-bold shrink-0" data-usd="2" data-type="daily">+$2/day</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-0.5">Heavy-duty side surf rack or rear carrier</p>
+              </div>
+            </label>
+
+            <!-- Add-on 4: AAC Driving Permit Assistance ($30 one-time) -->
+            <label class="addon-option flex items-start space-x-3 p-3 rounded-xl bg-slate-900/70 border border-white/10 hover:border-amber-500/40 cursor-pointer transition-all">
+              <input type="checkbox" id="addon-aac" data-addon-id="aac" class="mt-0.5 rounded border-slate-600 bg-slate-800 text-amber-500 focus:ring-amber-500" />
+              <div class="flex-1 text-xs">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-semibold text-white">AAC Permit Fast-Track</span>
+                  <span class="addon-price-label text-amber-400 font-bold shrink-0" data-usd="30" data-type="flat">+$30 once</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-0.5">Sri Lanka endorsement prepped before arrival</p>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Step C: Live Pricing Breakdown -->
+        <div class="space-y-2.5 text-xs bg-slate-900/80 p-4 rounded-2xl border border-white/10">
+          <div class="flex justify-between items-center text-slate-300">
+            <span id="modal-base-label" class="text-slate-400">Bike Rental (4 days):</span>
+            <span id="modal-base-total" class="font-semibold text-white">$32</span>
+          </div>
+          <div id="modal-discount-row" class="hidden flex justify-between items-center text-emerald-400">
+            <span>Weekly Rate Savings:</span>
+            <span id="modal-discount-amount" class="font-bold">-$6</span>
+          </div>
+          <div id="modal-addons-row" class="hidden flex justify-between items-start gap-4 text-slate-300">
+            <span id="modal-addons-label" class="text-slate-400">Selected Add-ons:</span>
+            <span id="modal-addons-total" class="font-semibold text-amber-300 shrink-0 whitespace-nowrap">$0</span>
+          </div>
+          <div class="pt-2.5 border-t border-white/10 flex justify-between items-center">
+            <div>
+              <span class="text-sm font-bold text-white block">Grand Total</span>
+              <span class="text-[11px] text-slate-400">Pay at pickup • No online deposit needed</span>
+            </div>
+            <div class="text-right">
+              <span id="modal-est-total" class="text-2xl text-amber-400 font-black block leading-none">$32</span>
+              <span id="modal-secondary-total" class="text-[11px] text-slate-400 mt-1 block">≈ Rs 9,600</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step D: Customer Details for WhatsApp Checkout -->
+        <div class="space-y-3">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+            <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
+            <span>3. Rider Details for Instant Confirmation</span>
+          </h4>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="space-y-1">
+              <label for="modal-customer-name" class="block text-[11px] font-medium text-slate-300">Full Name *</label>
+              <input 
+                type="text" 
+                id="modal-customer-name" 
+                placeholder="e.g. Alex Morgan"
+                class="w-full bg-slate-900/90 text-white text-xs rounded-xl px-3 py-2.5 border border-white/10 focus:border-amber-400 focus:outline-none placeholder:text-slate-500"
+                required
+              />
+            </div>
+
+            <div class="space-y-1">
+              <label for="modal-customer-country" class="block text-[11px] font-medium text-slate-300">Country *</label>
+              <input 
+                type="text" 
+                id="modal-customer-country" 
+                placeholder="e.g. Germany"
+                class="w-full bg-slate-900/90 text-white text-xs rounded-xl px-3 py-2.5 border border-white/10 focus:border-amber-400 focus:outline-none placeholder:text-slate-500"
+                required
+              />
+            </div>
+
+            <div class="space-y-1">
+              <label for="modal-customer-phone" class="block text-[11px] font-medium text-slate-300">WhatsApp / Phone *</label>
+              <input 
+                type="tel" 
+                id="modal-customer-phone" 
+                placeholder="e.g. +49 151 23456789"
+                class="w-full bg-slate-900/90 text-white text-xs rounded-xl px-3 py-2.5 border border-white/10 focus:border-amber-400 focus:outline-none placeholder:text-slate-500"
+                required
+              />
+            </div>
+          </div>
+
+          <p id="modal-form-error" class="hidden text-[11px] text-rose-400 flex items-center gap-1.5">
+            <i data-lucide="alert-circle" class="w-3.5 h-3.5 shrink-0"></i>
+            <span>Please fill in your Full Name, Country, and WhatsApp/Phone number to continue.</span>
+          </p>
+        </div>
+
+        <!-- Actions -->
+        <div class="space-y-2.5 pt-1">
+          <button 
+            type="submit"
+            id="modal-whatsapp-submit-btn"
+            class="w-full py-3.5 px-4 rounded-xl font-bold text-sm bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 shadow-lg shadow-emerald-500/25 active:scale-[0.99] transition-all flex items-center justify-center space-x-2"
+          >
+            <i data-lucide="message-circle" class="w-4 h-4"></i>
+            <span>Confirm &amp; Send via WhatsApp (<span id="modal-cta-ref">#LR-4821</span>)</span>
+          </button>
+
+          <!-- Fallback direct link shown after validation/submission if popup blocked -->
+          <div id="modal-checkout-success" class="hidden p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <span>Booking <strong id="modal-success-ref" class="text-white">#LR-4821</strong> prepared! If WhatsApp didn’t open automatically:</span>
+            <a id="modal-whatsapp-fallback-link" href="#" target="_blank" rel="noopener noreferrer" class="font-bold text-emerald-400 underline shrink-0">
+              Open WhatsApp Chat →
+            </a>
+          </div>
+
+          <button 
+            type="button" 
+            onclick="closeBookingModal()"
+            class="w-full py-2 text-xs text-slate-400 hover:text-white transition-colors"
+          >
+            Back to Fleet
+          </button>
+        </div>
+
+      </form>
 
     </div>
   </div>
