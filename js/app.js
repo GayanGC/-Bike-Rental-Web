@@ -1,7 +1,7 @@
 /**
- * LankaRide Negombo - Sprint 2 Application Logic
- * Mobile-first, zero-build vanilla JS with interactive booking calculator,
- * weekly discount pricing, add-ons, live currency toggle, and WhatsApp checkout.
+ * Yucey Bike Rentals - Production Application Logic ("Your Island. Your Way.")
+ * Zero-build vanilla JS with interactive booking calculator, delivery fee calculation,
+ * weekly discount pricing, optional add-ons, live USD/LKR toggle, and WhatsApp checkout.
  */
 
 const USD_TO_LKR_RATE = 300;
@@ -9,71 +9,78 @@ const WHATSAPP_NUMBER = '94771234567';
 let currentCurrency = 'USD'; // 'USD' or 'LKR'
 let activeCategoryFilter = 'all';
 
-// Fleet Data (4-Bike Showcase)
+// Delivery Fees by Pickup / Drop-off Location (USD)
+const DELIVERY_LOCATIONS = {
+  'Negombo Area': 0,
+  'Bandaranaike International Airport (BIA)': 0,
+  'Colombo City': 5
+};
+
+// Fleet Data (Official 4-Bike Catalog)
 const FLEET_DATA = [
   {
     id: 'dio-110',
-    name: 'Honda Dio 110 CC',
+    name: 'Honda Dio 110',
     category: 'scooter',
-    categoryLabel: 'Automatic Scooter',
-    badge: 'Airport Best Seller',
-    tagline: 'Lightweight, nimble & effortless for beach hopping and coastal roads.',
-    engine: '110 CC Fuel Injection',
-    transmission: 'Automatic (Twist & Go)',
+    categoryLabel: '110cc Automatic Scooter',
+    badge: 'Negombo Beach & Town Cruising',
+    tagline: 'Light, reliable twist-and-go scooter — effortless for Negombo beach, town shops, and coastal runs.',
+    engine: '110cc Fuel Injection',
+    transmission: 'Automatic CVT',
     mileage: '48 km/L',
-    storage: '18L Under-seat Box',
+    storage: '18L Under-seat',
     priceUsdDaily: 8,
-    priceUsdWeekly: 50,
+    priceUsdWeekly: 49,
     image: 'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=800&q=80',
-    features: ['2 Clean Helmets Included', 'Phone Mount + USB Charger', 'Third-Party Road Insurance']
+    features: ['2 Clean DOT Helmets', 'Phone Mount + USB Port', 'Third-Party Insurance']
   },
   {
     id: 'ntorq-125',
-    name: 'TVS NTORQ 125 CC',
+    name: 'TVS NTORQ 125',
     category: 'scooter',
-    categoryLabel: 'Sporty Smart Scooter',
-    badge: 'Hill Climb Champ',
-    tagline: 'More power, sharper braking, and Bluetooth display for hill station trips.',
-    engine: '125 CC 3-Valve Engine',
-    transmission: 'Automatic (CVT Sport)',
+    categoryLabel: '125cc Sport Scooter',
+    badge: 'Digital Console & Two-Rider Torque',
+    tagline: 'Digital console and punchy 125cc torque — great for two riders heading into town or inland hills.',
+    engine: '125cc 3-Valve',
+    transmission: 'Automatic CVT',
     mileage: '45 km/L',
-    storage: '22L Helmet Trunk',
-    priceUsdDaily: 10,
-    priceUsdWeekly: 63,
+    storage: '22L Helmet Box',
+    priceUsdDaily: 11,
+    priceUsdWeekly: 66,
     image: 'https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?auto=format&fit=crop&w=800&q=80',
-    features: ['Front Wave Disc Brake', 'Digital LCD Cluster', '2 Helmets + Luggage Hooks']
+    features: ['Digital Instrument Cluster', 'Front Disc Brake', '2 Helmets + Bag Hooks']
   },
   {
-    id: 'xpulse-200',
-    name: 'Hero XPulse 200 CC 4V',
-    category: 'adventure',
-    categoryLabel: 'Dual-Sport Adventure',
-    badge: 'Island Trail Explorer',
-    tagline: 'High clearance and dual-sport suspension for Ella, Knuckles & rough terrain.',
-    engine: '200 CC 4-Valve Oil Cooled',
+    id: 'fz-150',
+    name: 'Yamaha FZ 150 / 160',
+    category: 'street',
+    categoryLabel: '150cc–160cc Street Naked',
+    badge: 'Agile Coastal & Hill Handling',
+    tagline: 'Responsive 5-speed street naked with nimble handling for winding hill country passes and open coastal roads.',
+    engine: '150cc–160cc Single',
     transmission: '5-Speed Manual',
-    mileage: '38 km/L',
-    storage: 'Heavy-Duty Rear Luggage Rack',
-    priceUsdDaily: 16,
-    priceUsdWeekly: 100,
-    image: 'https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=800&q=80',
-    features: ['220mm Ground Clearance', 'Dual-Purpose Enduro Tyres', 'Pannier / Luggage Straps']
-  },
-  {
-    id: 'classic-350',
-    name: 'Royal Enfield Classic 350 CC',
-    category: 'cruiser',
-    categoryLabel: 'Retro Classic Cruiser',
-    badge: 'Iconic Touring Heritage',
-    tagline: 'Signature thump and relaxed riding posture for Sri Lanka’s coastal highways.',
-    engine: '349 CC J-Series Single',
-    transmission: '5-Speed Manual',
-    mileage: '32 km/L',
-    storage: 'Touring Saddlebag Mounts',
-    priceUsdDaily: 22,
-    priceUsdWeekly: 140,
+    mileage: '42 km/L',
+    storage: 'Tank / Rear Tie-Downs',
+    priceUsdDaily: 18,
+    priceUsdWeekly: 110,
     image: 'https://images.unsplash.com/photo-1558980664-3a031cf67ea8?auto=format&fit=crop&w=800&q=80',
-    features: ['Dual-Channel ABS System', 'Plush Touring Seats', 'Iconic Vintage Aesthetics']
+    features: ['Wide Radial Rear Tyre', 'Front & Rear Disc Brakes', '2 Helmets + Phone Mount']
+  },
+  {
+    id: 'pcx-125',
+    name: 'Honda PCX 125',
+    category: 'scooter',
+    categoryLabel: '125cc Maxi-Scooter',
+    badge: 'Long-Distance Comfort & Storage',
+    tagline: 'Premium maxi-scooter ergonomics, plush seating, and generous under-seat storage for multi-day island tours.',
+    engine: '125cc eSP Liquid-Cooled',
+    transmission: 'Automatic V-Matic',
+    mileage: '44 km/L',
+    storage: '30L Maxi Under-seat',
+    priceUsdDaily: 22,
+    priceUsdWeekly: 135,
+    image: 'https://images.unsplash.com/photo-1558981408-db0ecd8a1ee4?auto=format&fit=crop&w=800&q=80',
+    features: ['30L Luggage Bay', 'Long-Trip Windscreen & Seat', '2 Helmets + USB Charger']
   }
 ];
 
@@ -87,7 +94,7 @@ const ADDONS_CONFIG = [
 
 // Modal & Booking State
 let activeModalBike = FLEET_DATA[0];
-let activeBookingRef = '#LR-4821';
+let activeBookingRef = '#YBR-4821';
 
 // Helper: Format Currency
 function formatCurrency(amountUsd, currency = currentCurrency) {
@@ -98,10 +105,10 @@ function formatCurrency(amountUsd, currency = currentCurrency) {
   return `$${amountUsd}`;
 }
 
-// Helper: Generate unique Booking Reference ID (e.g., #LR-4821)
+// Helper: Generate unique Booking Reference ID (e.g., #YBR-4821)
 function generateBookingRef() {
   const num = Math.floor(1000 + Math.random() * 9000);
-  return `#LR-${num}`;
+  return `#YBR-${num}`;
 }
 
 // Helper: Parse YYYY-MM-DD safely in local time
@@ -134,85 +141,87 @@ function renderFleet() {
     const dailyWeeklyEquivalent = formatCurrency(Math.round(bike.priceUsdWeekly / 7));
 
     return `
-      <div class="glass-card glass-card-hover rounded-2xl overflow-hidden flex flex-col group border border-white/10 hover:border-amber-500/40 transition-all duration-300" data-bike-id="${bike.id}">
-        <!-- Image & Badges -->
-        <div class="bike-img-wrap h-56 sm:h-64 relative w-full bg-slate-900">
+      <article class="yucey-card yucey-card-hover rounded-2xl overflow-hidden flex flex-col group" data-bike-id="${bike.id}">
+        <!-- Image & Category -->
+        <div class="bike-img-wrap h-52 sm:h-56 relative w-full border-b border-[#E5D9C5]">
           <img 
             src="${bike.image}" 
             alt="${bike.name}" 
-            class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+            class="w-full h-full object-cover object-center"
             loading="lazy"
             onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=800&q=80';"
           />
-          <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent"></div>
-          
-          <!-- Badges -->
-          <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none z-10">
-            <span class="px-2.5 py-1 text-[10px] sm:text-[11px] font-bold rounded-lg bg-amber-500 text-slate-950 shadow-md tracking-wide uppercase shrink-0">
+
+          <!-- Top-left Category Chip -->
+          <div class="absolute top-3 left-3 z-10">
+            <span class="px-2.5 py-1 text-[10px] font-bold rounded-lg bg-[#0B3B3C] text-[#F4B43A] shadow-sm tracking-wide uppercase">
               ${bike.categoryLabel}
             </span>
-            <span class="px-2 py-0.5 text-[10px] font-medium rounded-lg bg-slate-950/85 text-amber-300 border border-amber-500/30 backdrop-blur-md truncate">
-              ${bike.badge}
-            </span>
-          </div>
-
-          <!-- Bottom Image Title -->
-          <div class="absolute bottom-3 left-4 right-4">
-            <h3 class="text-xl font-bold text-white tracking-tight">${bike.name}</h3>
           </div>
         </div>
 
-        <!-- Card Body -->
-        <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-4">
-          <p class="text-sm text-slate-300 leading-relaxed min-h-[40px]">${bike.tagline}</p>
+        <!-- Catalog Sheet Body -->
+        <div class="p-5 flex-1 flex flex-col justify-between space-y-4 bg-white">
+          <div class="space-y-2">
+            <!-- Real-world suitability tag -->
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-[#FAF4EA] text-[#1E7E7D] border border-[#E5D9C5] text-[11px] font-semibold">
+              <i data-lucide="map-pin" class="w-3 h-3"></i>
+              <span>${bike.badge}</span>
+            </span>
 
-          <!-- Bike Key Specs -->
-          <div class="grid grid-cols-2 gap-2.5 p-3 rounded-xl bg-slate-900/60 border border-white/5 text-xs">
-            <div class="flex items-center space-x-2 text-slate-300">
-              <i data-lucide="gauge" class="w-4 h-4 text-amber-400 shrink-0"></i>
-              <span class="truncate">${bike.engine}</span>
+            <h3 class="text-lg font-extrabold text-[#0B3B3C] tracking-tight font-heading">${bike.name}</h3>
+            <p class="text-xs text-[#0B3B3C]/75 leading-relaxed min-h-[36px]">${bike.tagline}</p>
+          </div>
+
+          <!-- Compact Catalog Specs Table -->
+          <div class="grid grid-cols-2 gap-2 p-3 rounded-xl bg-[#FAF4EA] border border-[#E5D9C5] text-[11px]">
+            <div class="flex items-center space-x-1.5 text-[#0B3B3C]">
+              <i data-lucide="gauge" class="w-3.5 h-3.5 text-[#1E7E7D] shrink-0"></i>
+              <span class="truncate font-medium">${bike.engine}</span>
             </div>
-            <div class="flex items-center space-x-2 text-slate-300">
-              <i data-lucide="cog" class="w-4 h-4 text-amber-400 shrink-0"></i>
-              <span class="truncate">${bike.transmission}</span>
+            <div class="flex items-center space-x-1.5 text-[#0B3B3C]">
+              <i data-lucide="cog" class="w-3.5 h-3.5 text-[#1E7E7D] shrink-0"></i>
+              <span class="truncate font-medium">${bike.transmission}</span>
             </div>
-            <div class="flex items-center space-x-2 text-slate-300">
-              <i data-lucide="fuel" class="w-4 h-4 text-amber-400 shrink-0"></i>
-              <span class="truncate">${bike.mileage}</span>
+            <div class="flex items-center space-x-1.5 text-[#0B3B3C]">
+              <i data-lucide="fuel" class="w-3.5 h-3.5 text-[#1E7E7D] shrink-0"></i>
+              <span class="truncate font-medium">${bike.mileage}</span>
             </div>
-            <div class="flex items-center space-x-2 text-slate-300">
-              <i data-lucide="briefcase" class="w-4 h-4 text-amber-400 shrink-0"></i>
-              <span class="truncate">${bike.storage}</span>
+            <div class="flex items-center space-x-1.5 text-[#0B3B3C]">
+              <i data-lucide="briefcase" class="w-3.5 h-3.5 text-[#1E7E7D] shrink-0"></i>
+              <span class="truncate font-medium">${bike.storage}</span>
             </div>
           </div>
 
-          <!-- Inclusions List -->
-          <ul class="space-y-1.5 text-xs text-slate-400">
+          <!-- Included Gear -->
+          <ul class="space-y-1 text-[11px] text-[#0B3B3C]/80">
             ${bike.features.map(f => `
-              <li class="flex items-center space-x-2">
-                <i data-lucide="check-circle" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
+              <li class="flex items-center space-x-1.5">
+                <i data-lucide="check" class="w-3.5 h-3.5 text-[#1E7E7D] shrink-0"></i>
                 <span>${f}</span>
               </li>
             `).join('')}
           </ul>
 
-          <!-- Pricing Section -->
-          <div class="pt-3 border-t border-white/10 flex items-end justify-between">
-            <div>
-              <div class="text-[11px] text-slate-400 uppercase tracking-wider font-semibold">Standard Daily Rate</div>
-              <div class="flex items-baseline space-x-1.5">
-                <span class="text-2xl sm:text-3xl font-extrabold text-white price-display" data-base-usd="${bike.priceUsdDaily}">
+          <!-- Daily vs Weekly Price Comparison Box -->
+          <div class="grid grid-cols-2 rounded-xl border border-[#E5D9C5] overflow-hidden bg-[#FAF4EA]">
+            <div class="p-3 border-r border-[#E5D9C5]">
+              <div class="text-[10px] text-[#0B3B3C]/65 uppercase tracking-wider font-semibold">Daily Rate</div>
+              <div class="flex items-baseline space-x-1 mt-0.5">
+                <span class="text-xl font-extrabold text-[#0B3B3C] tabular-nums price-display" data-base-usd="${bike.priceUsdDaily}">
                   ${dailyPrice}
                 </span>
-                <span class="text-xs text-slate-400">/ day</span>
+                <span class="text-[11px] text-[#0B3B3C]/65">/day</span>
               </div>
             </div>
-
-            <div class="text-right">
-              <span class="inline-block px-2 py-0.5 text-[10px] font-bold text-amber-400 bg-amber-500/10 border border-amber-500/20 rounded-md">
-                Weekly: <span class="price-display-weekly" data-base-usd="${bike.priceUsdWeekly}">${weeklyPrice}</span>
-              </span>
-              <div class="text-[10px] text-slate-400 mt-0.5 weekly-equiv-display" data-base-usd="${Math.round(bike.priceUsdWeekly / 7)}">(~${dailyWeeklyEquivalent}/day)</div>
+            <div class="p-3 bg-[#FFF8EB]">
+              <div class="text-[10px] text-[#0B3B3C] uppercase tracking-wider font-bold">7+ Days Weekly</div>
+              <div class="flex items-baseline space-x-1 mt-0.5">
+                <span class="text-lg font-extrabold text-[#1E7E7D] tabular-nums price-display-weekly" data-base-usd="${bike.priceUsdWeekly}">
+                  ${weeklyPrice}
+                </span>
+              </div>
+              <div class="text-[10px] text-[#0B3B3C]/70 tabular-nums weekly-equiv-display" data-base-usd="${Math.round(bike.priceUsdWeekly / 7)}">(~${dailyWeeklyEquivalent}/day)</div>
             </div>
           </div>
 
@@ -220,13 +229,13 @@ function renderFleet() {
           <button 
             type="button" 
             onclick="openBookingModal('${bike.id}')"
-            class="w-full py-3 px-4 rounded-xl font-bold text-sm bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 shadow-lg shadow-amber-500/20 hover:shadow-amber-500/40 active:scale-[0.99] transition-all flex items-center justify-center space-x-2"
+            class="w-full py-3 px-4 rounded-full font-bold text-xs sm:text-sm bg-[#F4B43A] hover:bg-[#e3a227] text-[#0B3B3C] shadow-sm active:scale-[0.99] transition-colors flex items-center justify-center space-x-2"
           >
             <span>Select &amp; Book</span>
             <i data-lucide="arrow-right" class="w-4 h-4"></i>
           </button>
         </div>
-      </div>
+      </article>
     `;
   }).join('');
 
@@ -244,11 +253,17 @@ function setCurrency(currency) {
   document.querySelectorAll('.currency-toggle-btn').forEach(btn => {
     const isTarget = btn.getAttribute('data-currency') === currency;
     if (isTarget) {
-      btn.classList.add('bg-amber-500', 'text-slate-950', 'font-bold', 'shadow-md');
-      btn.classList.remove('text-slate-400', 'hover:text-white');
+      btn.classList.add('bg-[#F4B43A]', 'text-[#0B3B3C]', 'font-bold');
+      btn.classList.remove('text-[#FAF4EA]/85', 'text-[#FAF4EA]', 'text-[#0B3B3C]/70', 'hover:text-white', 'hover:text-[#0B3B3C]', 'font-medium');
     } else {
-      btn.classList.remove('bg-amber-500', 'text-slate-950', 'font-bold', 'shadow-md');
-      btn.classList.add('text-slate-400', 'hover:text-white');
+      btn.classList.remove('bg-[#F4B43A]', 'text-[#0B3B3C]', 'font-bold');
+      // Preserve dark-context vs light-context inactive color cleanly
+      const inLightContainer = btn.closest('#booking-modal') || btn.closest('#mobile-drawer');
+      if (inLightContainer) {
+        btn.classList.add('text-[#0B3B3C]/70', 'hover:text-[#0B3B3C]', 'font-medium');
+      } else {
+        btn.classList.add('text-[#FAF4EA]/85', 'hover:text-white', 'font-medium');
+      }
     }
   });
 
@@ -270,7 +285,7 @@ function setCurrency(currency) {
     el.textContent = `(~${formatCurrency(usd, currency)}/day)`;
   });
 
-  // Update modal add-on price labels & bike select options
+  // Update modal add-on price labels, location options & bike select options
   updateModalStaticCurrencyLabels();
 
   // If modal is open, re-render modal calculations
@@ -297,6 +312,25 @@ function updateModalStaticCurrencyLabels() {
       }
     });
   }
+
+  const colomboFeeText = formatCurrency(DELIVERY_LOCATIONS['Colombo City'], currentCurrency);
+  const heroLoc = document.getElementById('search-location');
+  if (heroLoc) {
+    Array.from(heroLoc.options).forEach(opt => {
+      if (opt.value === 'Colombo City') {
+        opt.textContent = `Colombo City — +${colomboFeeText} Delivery Fee`;
+      }
+    });
+  }
+
+  const modalLoc = document.getElementById('modal-pickup-location');
+  if (modalLoc) {
+    Array.from(modalLoc.options).forEach(opt => {
+      if (opt.value === 'Colombo City') {
+        opt.textContent = `Colombo City (+${colomboFeeText})`;
+      }
+    });
+  }
 }
 
 // Category filter handling
@@ -305,11 +339,11 @@ function setCategoryFilter(category) {
   document.querySelectorAll('.fleet-filter-btn').forEach(btn => {
     const cat = btn.getAttribute('data-category');
     if (cat === category) {
-      btn.classList.add('bg-amber-500', 'text-slate-950', 'shadow-amber-500/20');
-      btn.classList.remove('bg-slate-800/80', 'text-slate-300', 'hover:bg-slate-700');
+      btn.classList.add('bg-[#0B3B3C]', 'text-white');
+      btn.classList.remove('bg-white', 'text-[#0B3B3C]', 'border', 'border-[#E5D9C5]', 'hover:border-[#1E7E7D]');
     } else {
-      btn.classList.remove('bg-amber-500', 'text-slate-950', 'shadow-amber-500/20');
-      btn.classList.add('bg-slate-800/80', 'text-slate-300', 'hover:bg-slate-700');
+      btn.classList.remove('bg-[#0B3B3C]', 'text-white');
+      btn.classList.add('bg-white', 'text-[#0B3B3C]', 'border', 'border-[#E5D9C5]', 'hover:border-[#1E7E7D]');
     }
   });
   renderFleet();
@@ -335,7 +369,7 @@ function openBookingModal(bikeId = 'dio-110', options = {}) {
   const modal = document.getElementById('booking-modal');
   if (!modal) return;
 
-  // Generate fresh Booking Reference ID
+  // Generate fresh Booking Reference ID (#YBR-XXXX)
   activeBookingRef = generateBookingRef();
   ['modal-booking-ref', 'modal-cta-ref', 'modal-success-ref'].forEach(id => {
     const el = document.getElementById(id);
@@ -353,8 +387,8 @@ function openBookingModal(bikeId = 'dio-110', options = {}) {
   setModalBike(bikeId);
   updateModalStaticCurrencyLabels();
 
-  // Sync location & dates from Hero search bar
-  const heroLocation = document.getElementById('search-location')?.value || 'Negombo Beach Hub';
+  // Sync location & dates from Quick Search bar
+  const heroLocation = document.getElementById('search-location')?.value || 'Negombo Area';
   const heroPickup = document.getElementById('search-pickup-date')?.value || '';
   const heroReturn = document.getElementById('search-dropoff-date')?.value || '';
 
@@ -362,7 +396,9 @@ function openBookingModal(bikeId = 'dio-110', options = {}) {
   const modalPickup = document.getElementById('modal-pickup-date');
   const modalReturn = document.getElementById('modal-return-date');
 
-  if (modalLocation) modalLocation.value = heroLocation;
+  if (modalLocation) {
+    modalLocation.value = (heroLocation in DELIVERY_LOCATIONS) ? heroLocation : 'Negombo Area';
+  }
 
   const today = new Date();
   const minStr = formatDateInput(today);
@@ -417,12 +453,12 @@ function closeBookingModal() {
   }
 }
 
-// Compute rental duration, weekly discount, add-ons, and grand total
+// Compute rental duration, weekly discount, delivery fee, add-ons, and grand total
 function calculateBookingBreakdown() {
   const bike = activeModalBike || FLEET_DATA[0];
   const pickupStr = document.getElementById('modal-pickup-date')?.value || '';
   const returnStr = document.getElementById('modal-return-date')?.value || '';
-  const location = document.getElementById('modal-pickup-location')?.value || 'Negombo Beach Hub';
+  const location = document.getElementById('modal-pickup-location')?.value || 'Negombo Area';
 
   const pDate = parseLocalDate(pickupStr);
   const rDate = parseLocalDate(returnStr);
@@ -450,6 +486,9 @@ function calculateBookingBreakdown() {
     weeklySavingsUsd = Math.max(0, standardCostUsd - baseRentalUsd);
   }
 
+  // Delivery Fee Calculation
+  const deliveryFeeUsd = DELIVERY_LOCATIONS[location] ?? 0;
+
   // Add-ons Calculation
   const selectedAddons = [];
   let addonsTotalUsd = 0;
@@ -468,11 +507,12 @@ function calculateBookingBreakdown() {
     }
   });
 
-  const grandTotalUsd = baseRentalUsd + addonsTotalUsd;
+  const grandTotalUsd = baseRentalUsd + deliveryFeeUsd + addonsTotalUsd;
 
   return {
     bike,
     location,
+    deliveryFeeUsd,
     pickupStr,
     returnStr,
     isValidDates,
@@ -490,7 +530,18 @@ function calculateBookingBreakdown() {
 // Update UI inside Booking Modal
 function recalculateBookingModal() {
   const data = calculateBookingBreakdown();
-  const { bike, days, isValidDates, baseRentalUsd, weeklySavingsUsd, selectedAddons, addonsTotalUsd, grandTotalUsd } = data;
+  const {
+    bike,
+    location,
+    deliveryFeeUsd,
+    days,
+    isValidDates,
+    baseRentalUsd,
+    weeklySavingsUsd,
+    selectedAddons,
+    addonsTotalUsd,
+    grandTotalUsd
+  } = data;
 
   // Date error state
   const dateError = document.getElementById('modal-date-error');
@@ -528,6 +579,23 @@ function recalculateBookingModal() {
   document.getElementById('modal-base-label').textContent = baseLabel;
   document.getElementById('modal-base-total').textContent = formatCurrency(baseRentalUsd);
 
+  // Delivery fee row
+  const deliveryLabel = document.getElementById('modal-delivery-label');
+  const deliveryFeeEl = document.getElementById('modal-delivery-fee');
+  if (deliveryLabel && deliveryFeeEl) {
+    const shortLoc = location === 'Bandaranaike International Airport (BIA)' ? 'BIA Airport' : location;
+    deliveryLabel.textContent = `Delivery Fee (${shortLoc}):`;
+    if (deliveryFeeUsd === 0) {
+      deliveryFeeEl.textContent = 'Free';
+      deliveryFeeEl.classList.add('text-[#1E7E7D]');
+      deliveryFeeEl.classList.remove('text-[#0B3B3C]');
+    } else {
+      deliveryFeeEl.textContent = `+${formatCurrency(deliveryFeeUsd)}`;
+      deliveryFeeEl.classList.remove('text-[#1E7E7D]');
+      deliveryFeeEl.classList.add('text-[#0B3B3C]');
+    }
+  }
+
   // Add-ons row
   const addonsRow = document.getElementById('modal-addons-row');
   if (selectedAddons.length > 0) {
@@ -549,6 +617,7 @@ function buildWhatsAppCheckoutUrl(data, customer) {
   const {
     bike,
     location,
+    deliveryFeeUsd,
     pickupStr,
     returnStr,
     days,
@@ -560,24 +629,29 @@ function buildWhatsAppCheckoutUrl(data, customer) {
 
   const addonsText = selectedAddons.length > 0
     ? selectedAddons.map(a => `  • ${a.label}: ${a.costUsd === 0 ? 'Free' : formatCurrency(a.costUsd)}`).join('\n')
-    : '  • None selected (Standard 2 Helmets + Mount included)';
+    : '  • None selected (Standard 2 Helmets + Phone Mount included)';
 
   const discountNote = weeklySavingsUsd > 0
     ? ` (Weekly discount saved ${formatCurrency(weeklySavingsUsd)})`
     : '';
 
+  const deliveryText = deliveryFeeUsd === 0
+    ? 'Free'
+    : `+${formatCurrency(deliveryFeeUsd)}`;
+
   const altCurrency = currentCurrency === 'USD' ? 'LKR' : 'USD';
 
   const message = [
-    `*LankaRide Negombo — Booking Request* 🏍️🌴`,
+    `*Yucey Bike Rentals — Booking Request* 🏍️🌴`,
     `*Booking Ref:* ${activeBookingRef}`,
     ``,
     `*Vehicle:* ${bike.name} (${bike.categoryLabel})`,
-    `*Pickup Location:* ${location}`,
+    `*Pickup / Drop-off:* ${location}`,
     `*Dates:* ${pickupStr} to ${returnStr} (${days} ${days === 1 ? 'Day' : 'Days'})`,
     ``,
     `*Pricing Summary (${currentCurrency}):*`,
     `• Base Bike Rental: ${formatCurrency(baseRentalUsd)}${discountNote}`,
+    `• Delivery Fee (${location}): ${deliveryText}`,
     `• Optional Add-ons:`,
     addonsText,
     `• *Grand Total:* ${formatCurrency(grandTotalUsd)} (≈ ${formatCurrency(grandTotalUsd, altCurrency)})`,
@@ -639,6 +713,7 @@ function setupBookingModalEvents() {
     locationSelect.addEventListener('change', () => {
       const heroLoc = document.getElementById('search-location');
       if (heroLoc) heroLoc.value = locationSelect.value;
+      recalculateBookingModal();
     });
   }
 
@@ -749,9 +824,26 @@ function setupQuickSearch() {
       if (fleetSection) {
         fleetSection.scrollIntoView({ behavior: 'smooth' });
       }
-      showToast(`Showing bikes ready for pickup at ${document.getElementById('search-location').value}!`);
+      showToast(`Showing bikes ready for ${document.getElementById('search-location').value}!`);
     });
   }
+}
+
+// Sticky Navbar Scroll Behavior
+function setupNavbarScroll() {
+  const nav = document.getElementById('main-navbar');
+  if (!nav) return;
+
+  const updateNav = () => {
+    if (window.scrollY > 40) {
+      nav.classList.add('is-scrolled');
+    } else {
+      nav.classList.remove('is-scrolled');
+    }
+  };
+
+  updateNav();
+  window.addEventListener('scroll', updateNav, { passive: true });
 }
 
 // Toast notification helper
@@ -760,12 +852,12 @@ function showToast(message) {
   if (!toast) {
     toast = document.createElement('div');
     toast.id = 'app-toast';
-    toast.className = 'fixed bottom-5 right-5 z-50 bg-slate-900 border border-amber-500/50 text-white px-5 py-3 rounded-xl shadow-2xl flex items-center space-x-3 transition-opacity duration-300 transform translate-y-0 opacity-0 pointer-events-none';
+    toast.className = 'fixed bottom-5 right-5 z-50 bg-[#0B3B3C] border border-[#F4B43A] text-[#FAF4EA] px-5 py-3 rounded-xl shadow-xl flex items-center space-x-3 transition-opacity duration-300 opacity-0 pointer-events-none';
     document.body.appendChild(toast);
   }
 
   toast.innerHTML = `
-    <i data-lucide="sparkles" class="w-5 h-5 text-amber-400"></i>
+    <i data-lucide="check-circle-2" class="w-5 h-5 text-[#F4B43A] shrink-0"></i>
     <span class="text-sm font-medium">${message}</span>
   `;
   if (window.lucide) window.lucide.createIcons();
@@ -813,6 +905,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setupQuickSearch();
   setupBookingModalEvents();
   setupMobileMenu();
+  setupNavbarScroll();
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closeBookingModal();
